@@ -1,0 +1,43 @@
+name: 🤖 pi bot commit
+
+on:
+  workflow_dispatch:
+    inputs:
+      commands:
+        description: 'Shell commands to run (e.g. cargo fmt, edits, etc.)'
+        required: true
+        type: string
+      message:
+        description: 'Commit message'
+        required: false
+        default: 'chore: bot contribution'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  bot-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run commands
+        run: |
+          ${{ github.event.inputs.commands }}
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "${{ github.event.inputs.message }}"
+            git push
+            echo "✅ Changes committed and pushed"
+          else
+            echo "⚠️  No changes to commit"
+          fi
