@@ -1,0 +1,44 @@
+[package]
+name = "quix-stream"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["redis-lookup"]
+mysql-lookup = ["dep:sqlx"]
+redis-lookup = ["dep:redis"]
+
+[dependencies]
+quix-core.workspace = true
+quix-kafka.workspace = true
+quix-state.workspace = true
+rdkafka.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+bincode.workspace = true
+sqlx = { workspace = true, optional = true }
+lru.workspace = true
+redis = { workspace = true, optional = true }
+prometheus = "0.13"
+axum = "0.8"
+once_cell = "1"
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+tokio.workspace = true
+tempfile = "3"
+
+[[example]]
+name = "mysql_lookup"
+required-features = ["mysql-lookup"]
+
+[[example]]
+name = "redis_lookup"
+required-features = ["redis-lookup"]

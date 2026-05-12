@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/quix-core",
+    "crates/quix-kafka",
+    "crates/quix-stream",
+    "crates/quix-state",
+    "crates/quix-python",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["QuixStreams Contributors"]
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+rdkafka = { version = "0.36", features = ["cmake-build"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+async-trait = "0.1"
+bytes = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+bincode = "2"
+rocksdb = "0.24"
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "mysql"] }
+lru = "0.15"
+redis = { version = "1", features = ["tokio-comp"] }
+pyo3 = { version = "0.23", features = ["extension-module"] }
+
+quix-core = { path = "crates/quix-core" }
+quix-kafka = { path = "crates/quix-kafka" }
+quix-stream = { path = "crates/quix-stream" }
+quix-state = { path = "crates/quix-state" }

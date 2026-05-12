@@ -1,0 +1,22 @@
+[package]
+name = "quix-kafka"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+quix-core.workspace = true
+rdkafka.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+rocksdb.workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
