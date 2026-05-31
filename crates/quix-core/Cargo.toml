@@ -12,3 +12,11 @@ async-trait.workspace = true
 chrono.workspace = true
 bincode.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+simd-json = "0.17"
+sonic-rs = "0.5"
+
+[[bench]]
+name = "json_comparison"
+harness = false

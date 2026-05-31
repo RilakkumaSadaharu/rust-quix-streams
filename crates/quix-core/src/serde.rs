@@ -1,4 +1,8 @@
 //! Serialization and deserialization traits and implementations.
+//!
+//! This module provides both dynamic serialization (`Serializer`/`Deserializer`
+//! working with `serde_json::Value`) and strongly-typed serialization
+//! (`TypedSerializer<T>`/`TypedDeserializer<T>`) for better performance.
 
 use crate::error::Result;
 
@@ -169,5 +173,78 @@ pub fn build_serializer(config: &serde_json::Value) -> Box<dyn Serializer> {
             tracing::warn!("Unknown serializer '{}', falling back to bytes", name);
             Box::new(BytesSerializer)
         }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Strongly-Typed Serialization (Phase 5)
+// ═══════════════════════════════════════════════════════════════════
+
+/// Trait for serializing strongly-typed values to bytes.
+///
+/// Unlike `Serializer` which works with `serde_json::Value`,
+/// this trait works directly with concrete types, avoiding
+/// the intermediate JSON representation.
+pub trait TypedSerializer<T>: Send + Sync {
+    /// Serialize a value to bytes.
+    fn serialize(&self, value: &T) -> Result<Vec<u8>>;
+}
+
+/// Trait for deserializing bytes into strongly-typed values.
+///
+/// Unlike `Deserializer` which produces `serde_json::Value`,
+/// this trait produces concrete types directly.
+pub trait TypedDeserializer<T>: Send + Sync {
+    /// Deserialize bytes into a value.
+    fn deserialize(&self, data: &[u8]) -> Result<T>;
+}
+
+/// JSON serializer for strongly-typed values.
+///
+/// Uses `serde_json` to serialize any `T: serde::Serialize` directly to bytes,
+/// without going through an intermediate `serde_json::Value`.
+pub struct TypedJsonSerializer;
+
+impl<T: serde::Serialize> TypedSerializer<T> for TypedJsonSerializer {
+    fn serialize(&self, value: &T) -> Result<Vec<u8>> {
+        serde_json::to_vec(value).map_err(crate::error::QuixError::Json)
+    }
+}
+
+/// JSON deserializer for strongly-typed values.
+///
+/// Uses `serde_json` to deserialize bytes directly into any
+/// `T: for<'de> Deserialize<'de>`.
+pub struct TypedJsonDeserializer;
+
+impl<T: for<'de> serde::Deserialize<'de>> TypedDeserializer<T> for TypedJsonDeserializer {
+    fn deserialize(&self, data: &[u8]) -> Result<T> {
+        serde_json::from_slice(data).map_err(crate::error::QuixError::Json)
+    }
+}
+
+/// A unified serde interface for strongly-typed values.
+///
+/// Combines both serialization and deserialization into a single trait,
+/// which is convenient for passing around as a single object.
+pub trait TypedSerde<T>: TypedSerializer<T> + TypedDeserializer<T> {}
+
+/// Blanket implementation for any type that implements both traits.
+impl<T, S> TypedSerde<T> for S where S: TypedSerializer<T> + TypedDeserializer<T> {}
+
+/// JSON serde for strongly-typed values.
+///
+/// Combines `TypedJsonSerializer` and `TypedJsonDeserializer` into one.
+pub struct TypedJsonSerde;
+
+impl<T: serde::Serialize> TypedSerializer<T> for TypedJsonSerde {
+    fn serialize(&self, value: &T) -> Result<Vec<u8>> {
+        serde_json::to_vec(value).map_err(crate::error::QuixError::Json)
+    }
+}
+
+impl<T: for<'de> serde::Deserialize<'de>> TypedDeserializer<T> for TypedJsonSerde {
+    fn deserialize(&self, data: &[u8]) -> Result<T> {
+        serde_json::from_slice(data).map_err(crate::error::QuixError::Json)
     }
 }

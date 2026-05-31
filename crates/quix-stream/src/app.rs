@@ -19,6 +19,8 @@ use crate::checkpoint::Checkpoint;
 use crate::dataframe::StreamingDataFrame;
 use crate::pipeline::Pipeline;
 use crate::state_store::{ChangelogConfig, StateStoreManager, StateStoreRef};
+use crate::typed_dataframe::TypedDataFrame;
+use quix_core::types::MessageValue;
 
 // ─── ApplicationConfig ─────────────────────────────────────────
 
@@ -144,6 +146,41 @@ impl Application {
             .or_insert_with(|| topic.clone());
 
         StreamingDataFrame::new(topic.clone())
+    }
+
+    /// Create a strongly-typed `TypedDataFrame<T>` from a source topic.
+    ///
+    /// This provides compile-time type safety and better performance
+    /// compared to the dynamic `StreamingDataFrame`.
+    ///
+    /// # Type Parameters
+    /// * `T` - The message value type. Must implement `MessageValue`
+    ///   (automatically implemented for any `serde::Serialize + Deserialize` type).
+    ///
+    /// # Example
+    /// ```ignore
+    /// use serde::{Serialize, Deserialize};
+    ///
+    /// #[derive(Debug, Clone, Serialize, Deserialize)]
+    /// struct SensorReading {
+    ///     sensor_id: String,
+    ///     temperature: f64,
+    ///     timestamp: i64,
+    /// }
+    ///
+    /// let input = app.topic("sensor-readings");
+    /// app.typed_dataframe::<SensorReading>(&input)
+    ///     .filter(|r| r.temperature > 100.0)
+    ///     .to_topic("alerts");
+    /// ```
+    pub fn typed_dataframe<T: MessageValue + std::fmt::Debug>(&mut self, topic: &Topic) -> TypedDataFrame<T> {
+        // Ensure the topic exists in our registry
+        let name = &topic.config.name;
+        self.topics
+            .entry(name.clone())
+            .or_insert_with(|| topic.clone());
+
+        TypedDataFrame::new(&topic.config.name)
     }
 
     /// Get or create the shared Kafka producer.

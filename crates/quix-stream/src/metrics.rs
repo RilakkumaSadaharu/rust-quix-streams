@@ -144,6 +144,7 @@ mod tests {
         LOOKUP_CACHE_MISSES.inc();
         PIPELINE_ERRORS.inc();
         DLQ_MESSAGES.inc();
+        PROCESSING_LATENCY.observe(0.001); // Trigger histogram init
 
         let text = render();
         assert!(text.contains("quix_messages_processed_total"));

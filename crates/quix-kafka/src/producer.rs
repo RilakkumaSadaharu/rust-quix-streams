@@ -429,6 +429,16 @@ pub enum Producer {
 }
 
 impl Producer {
+    /// Create a standard producer from a `KafkaProducer`.
+    pub fn standard(producer: Arc<KafkaProducer>) -> Self {
+        Self::Standard(producer)
+    }
+
+    /// Create a transactional producer from a `TransactionalProducer`.
+    pub fn transactional(producer: Arc<TransactionalProducer>) -> Self {
+        Self::Transactional(producer)
+    }
+
     /// Send a message to a Kafka topic.
     pub async fn send(
         &self,
@@ -487,6 +497,24 @@ impl Producer {
         match self {
             Self::Standard(_) => Ok(()),
             Self::Transactional(p) => p.send_offsets_to_transaction(offsets, consumer_group_metadata),
+        }
+    }
+
+    /// Send a serialized value to a topic.
+    pub async fn send_value(
+        &self,
+        topic: &str,
+        key: Option<&[u8]>,
+        value: &serde_json::Value,
+        serializer: &dyn Serializer,
+        timestamp: Option<i64>,
+    ) -> Result<()> {
+        match self {
+            Self::Standard(p) => p.send_value(topic, key, value, serializer, timestamp).await,
+            Self::Transactional(p) => {
+                let payload = serializer.serialize(value)?;
+                p.send(topic, key, &payload, timestamp).await
+            }
         }
     }
 

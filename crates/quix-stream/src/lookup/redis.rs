@@ -100,9 +100,9 @@ pub struct RedisLookupField {
 }
 
 impl RedisLookupField {
-    /// Format the Redis key by replacing `{}` with the lookup key.
+    /// Format the Redis key by replacing the first `{}` with the lookup key.
     fn build_key(&self, on: &str) -> String {
-        self.key_pattern.replace("{}", on)
+        self.key_pattern.replacen("{}", on, 1)
     }
 }
 

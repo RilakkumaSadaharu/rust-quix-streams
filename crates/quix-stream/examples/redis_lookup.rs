@@ -19,9 +19,8 @@
 //! REDIS_URL=redis://localhost:6379/0 cargo run --example redis_lookup
 //! ```
 
-use quix_stream::lookup::{RedisDataType, RedisLookup, RedisLookupConfig};
+use quix_stream::lookup::{Lookup, RedisDataType, RedisLookup, RedisLookupConfig};
 use quix_stream::prelude::*;
-use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -132,7 +131,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .print()?;
 
-    app.add_pipeline(pipeline)?;
+    app.add_pipeline(pipeline);
 
     // ─── 4. Run ───────────────────────────────────────────────
     println!("🚀 Starting Redis Lookup Join pipeline...");

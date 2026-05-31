@@ -9,7 +9,7 @@
 
 use quix_core::serde::{JsonDeserializer, JsonSerializer};
 use quix_kafka::consumer::{KafkaConsumer, KafkaConsumerConfig};
-use quix_kafka::producer::{KafkaProducer, KafkaProducerConfig};
+use quix_kafka::producer::{KafkaProducer, KafkaProducerConfig, Producer};
 use quix_stream::operator::{Operator, Sink};
 use quix_stream::pipeline::Pipeline;
 use quix_stream::sink::KafkaSink;
@@ -362,7 +362,7 @@ async fn test_map_stateful_to_topic() -> Result<(), String> {
             },
         )],
         Arc::new(KafkaSink::new(
-            producer.clone(),
+            Arc::new(Producer::standard(producer.clone())),
             &output_topic,
             Box::new(JsonSerializer),
         )),
